@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Analiz Terminali - Swerz</title>
+    <style>
+        :root {
+            --bg-color: #030509;
+            --panel-bg: rgba(6, 12, 24, 0.85);
+            --primary-color: #00ffcc;
+            --secondary-color: #0088ff;
+            --text-color: #e0fbfc;
+            --danger-color: #ff3366;
+            --font-main: 'Fira Code', 'Courier New', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 255, 204, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 204, 0.02) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* Eski tip ekran (Scanline) efekti */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .main-panel {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            border-radius: 10px;
+            padding: 30px 40px;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 255, 204, 0.05);
+            backdrop-filter: blur(8px);
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid rgba(0, 255, 204, 0.2);
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        #live-time {
+            color: var(--secondary-color);
+            font-size: 0.85rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+            margin: 25px 0 10px 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(0, 136, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 0 5px rgba(0, 136, 255, 0.5);
+        }
+
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            padding: 4px 0;
+        }
+
+        .data-row:hover {
+            background: rgba(224, 251, 252, 0.03);
+            border-radius: 4px;
+        }
+
+        .data-label {
+            color: rgba(224, 251, 252, 0.6);
+        }
+
+        .data-value {
+            color: var(--primary-color);
+            font-weight: bold;
+            text-align: right;
+            max-width: 65%;
+            word-wrap: break-word;
+        }
+
+        .signature {
+            margin-top: 25px;
+            font-size: 2rem;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            font-weight: 900;
+            text-shadow: 0 0 15px var(--primary-color), 0 0 30px var(--primary-color);
+            z-index: 10;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .loading {
+            color: var(--danger-color);
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.4; }
+            to { opacity: 1; }
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px var(--primary-color); }
+            to { text-shadow: 0 0 20px var(--primary-color), 0 0 30px rgba(0, 255, 204, 0.5); }
+        }
+
+        /* Mobil Uyum */
+        @media (max-width: 600px) {
+            .main-panel {
+                padding: 20px;
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+            }
+            .data-row {
+                flex-direction: column;
+                gap: 2px;
+            }
+            .data-value {
+                text-align: left;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-panel">
+        <header>
+            <h1>[SİSTEM ANALİZ MOTORU]</h1>
+            <div id="live-time">Bağlantı kuruluyor...</div>
+        </header>
+
+        <!-- BÖLÜM: AĞ PROTOKOLÜ -->
+        <div class="section-title">🌐 AĞ PROTOKOLÜ</div>
+        <div class="data-row"><span class="data-label">IP Adresi:</span><span class="data-value" id="ip"><span class="loading">Çözümleniyor...</span></span></div>
+        <div class="data-row"><span class="data-label">ISP (Sağlayıcı):</span><span class="data-value" id="isp">...</span></div>
+        <div class="data-row"><span class="data-label">Konum:</span><span class="data-value" id="location">...</span></div>
+        <div class="data-row"><span class="data-label">Koordinat:</span><span class="data-value" id="latlon">...</span></div>
+
+        <!-- BÖLÜM: BAĞLANTI DURUMU -->
+        <div class="section-title">📡 BAĞLANTI DURUMU</div>
+        <div class="data-row"><span class="data-label">Ağ Tipi:</span><span class="data-value" id="net-type">...</span></div>
+        <div class="data-row"><span class="data-label">İndirme Hızı (Est):</span><span class="data-value" id="net-downlink">...</span></div>
+        <div class="data-row"><span class="data-label">Gecikme (Ping):</span><span class="data-value" id="net-rtt">...</span></div>
+
+        <!-- BÖLÜM: DONANIM MİMARİSİ -->
+        <div class="section-title">⚙️ DONANIM MİMARİSİ</div>
+        <div class="data-row"><span class="data-label">İşlemci (Çekirdek):</span><span class="data-value" id="cpu-cores">...</span></div>
+        <div class="data-row"><span class="data-label">Tahmini RAM:</span><span class="data-value" id="ram-device">...</span></div>
+        <div class="data-row"><span class="data-label">Batarya Durumu:</span><span class="data-value" id="battery-status">...</span></div>
+
+        <!-- BÖLÜM: GRAFİK (GPU) -->
+        <div class="section-title">🎮 GRAFİK BİRİMİ</div>
+        <div class="data-row"><span class="data-label">GPU Üreticisi:</span><span class="data-value" id="gpu-vendor">Analiz ediliyor...</span></div>
+        <div class="data-row"><span class="data-label">GPU İşlemcisi:</span><span class="data-value" id="gpu-renderer">...</span></div>
+        <div class="data-row"><span class="data-label">Ekran Çözünürlüğü:</span><span class="data-value" id="screen-res">...</span></div>
+
+        <!-- BÖLÜM: YAZILIM VE TARAYICI -->
+        <div class="section-title">💻 YAZILIM BİLGİSİ</div>
+        <div class="data-row"><span class="data-label">İşletim Sistemi:</span><span class="data-value" id="os-platform">...</span></div>
+        <div class="data-row"><span class="data-label">Sistem Dili:</span><span class="data-value" id="sys-lang">...</span></div>
+        <div class="data-row"><span class="data-label">Çerezler:</span><span class="data-value" id="cookies">...</span></div>
+        <div class="data-row"><span class="data-label">Beni İzleme (DNT):</span><span class="data-value" id="dnt-status">...</span></div>
+    </div>
+
+    <!-- İMZA -->
+    <div class="signature">Swerz</div>
+
+    <script>
+        // DOM Güncelleme Yardımcısı
+        const updateUI = (id, value) => {
+            const el = document.getElementById(id);
+            if(el) el.innerHTML = value || '<span style="color: gray;">Bilinmiyor</span>';
+        };
+
+        // Saat Motoru
+        const startClock = () => {
+            setInterval(() => {
+                const now = new Date();
+                updateUI('live-time', `[SYS_TIME: ${now.toLocaleDateString('tr-TR')} // ${now.toLocaleTimeString('tr-TR')}]`);
+            }, 1000);
+        };
+
+        // IP ve Lokasyon Analizi (Güvenli API)
+        const fetchNetworkData = async () => {
+            try {
+                const response = await fetch('https://ipwho.is/');
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateUI('ip', data.ip);
+                    updateUI('isp', `${data.connection.isp} (AS${data.connection.asn})`);
+                    updateUI('location', `${data.city}, ${data.country}`);
+                    updateUI('latlon', `${data.latitude}, ${data.longitude}`);
+                } else {
+                    throw new Error("API Limit");
+                }
+            } catch (err) {
+                updateUI('ip', 'Alınamadı');
+            }
+        };
+
+        // Sistem API'leri
+        const analyzeSystem = () => {
+            updateUI('os-platform', navigator.platform || "Bilinmiyor");
+            updateUI('sys-lang', navigator.language.toUpperCase());
+            updateUI('cookies', navigator.cookieEnabled ? '<span style="color:#00ffcc">AKTİF</span>' : '<span style="color:#ff3366">KAPALI</span>');
+            updateUI('dnt-status', navigator.doNotTrack === "1" ? '<span style="color:#00ffcc">AÇIK</span>' : 'KAPALI');
+            
+            updateUI('screen-res', `${window.screen.width} x ${window.screen.height} (${window.screen.colorDepth}-bit)`);
+            updateUI('cpu-cores', navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' Çekirdek' : 'Bilinmiyor');
+            updateUI('ram-device', navigator.deviceMemory ? `>= ${navigator.deviceMemory} GB` : 'Desteklenmiyor');
+        };
+
+        // Ağ Kalitesi
+        const analyzeConnection = () => {
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (conn) {
+                updateUI('net-type', (conn.effectiveType || 'Bilinmiyor').toUpperCase());
+                updateUI('net-downlink', conn.downlink ? `${conn.downlink} Mbps` : 'Bilinmiyor');
+                updateUI('net-rtt', conn.rtt ? `${conn.rtt} ms` : 'Bilinmiyor');
+            }
+        };
+
+        // GPU Bilgisi
+        const getGPUDetails = () => {
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                if (gl) {
+                    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                    if (debugInfo) {
+                        updateUI('gpu-vendor', gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL));
+                        updateUI('gpu-renderer', gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL));
+                        return;
+                    }
+                }
+                updateUI('gpu-vendor', 'Desteklenmiyor');
+                updateUI('gpu-renderer', 'Desteklenmiyor');
+            } catch (e) {
+                updateUI('gpu-vendor', 'Hata Oluştu');
+            }
+        };
+
+        // Batarya
+        const checkBattery = async () => {
+            if ('getBattery' in navigator) {
+                try {
+                    const battery = await navigator.getBattery();
+                    const updateBatteryUI = () => {
+                        const level = Math.round(battery.level * 100);
+                        const isCharging = battery.charging ? '⚡' : '🔋';
+                        let color = level > 20 ? 'var(--primary-color)' : 'var(--danger-color)';
+                        updateUI('battery-status', `<span style="color:${color}">${level}% ${isCharging}</span>`);
+                    };
+                    
+                    updateBatteryUI();
+                    battery.addEventListener('levelchange', updateBatteryUI);
+                    battery.addEventListener('chargingchange', updateBatteryUI);
+                } catch (e) {}
+            }
+        };
+
+        // Tüm motorları başlat
+        window.addEventListener('DOMContentLoaded', () => {
+            startClock();
+            analyzeSystem();
+            getGPUDetails();
+            analyzeConnection();
+            checkBattery();
+            fetchNetworkData();
+        });
+    </script>
+</body>
+</html>
